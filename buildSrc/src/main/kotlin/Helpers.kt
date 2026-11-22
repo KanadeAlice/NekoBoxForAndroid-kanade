@@ -95,8 +95,8 @@ fun Project.setupCommon() {
                 }
                 getByName("debug") {
                     applicationIdSuffix = "debug"
-                    debuggable(true)
-                    jniDebuggable(true)
+                    debuggable(false)
+                    jniDebuggable(false)
                     if (!System.getenv("NB4A_TEST_BUILD").isNullOrEmpty()) {
                         applicationIdSuffix = "debug.test"
                         versionNameSuffix = "-test"
