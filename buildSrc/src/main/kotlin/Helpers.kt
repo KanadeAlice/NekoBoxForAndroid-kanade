@@ -179,6 +179,17 @@ fun Project.setupApp() {
                     file("proguard-rules.pro")
                 )
             }
+            getByName("debug") {
+                // Releases ship this build type, so run the same R8 shrink release gets: it
+                // collapses the four dex files, which is what startup class loading pays for.
+                // isShrinkResources stays off on purpose - getDrawableByName() resolves
+                // drawables through Resources.getIdentifier, which the shrinker cannot see.
+                isMinifyEnabled = true
+                proguardFiles(
+                    getDefaultProguardFile("proguard-android-optimize.txt"),
+                    file("proguard-rules.pro")
+                )
+            }
         }
 
         splits.abi {
