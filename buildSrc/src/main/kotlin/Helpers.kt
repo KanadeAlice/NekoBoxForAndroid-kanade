@@ -111,7 +111,7 @@ fun Project.setupCommon() {
                     it as BaseVariantOutputImpl
                     it.outputFileName = it.outputFileName.replace(
                         "app", "${project.name}-" + variant.versionName
-                    ).replace("-release", "").replace("-oss", "").replace("-debug", "")
+                    ).replace("-release", "").replace("-oss", "")
                 }
             }
         }
@@ -229,7 +229,7 @@ fun Project.setupApp() {
                     outputFileName.replace(project.name, "NekoBox-$versionName")
                         .replace("-release", "")
                         .replace("-oss", "")
-                }
+                }.replace("-debug", "")
             }
         }
 
