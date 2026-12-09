@@ -19,8 +19,41 @@
 package io.nekohasekai.sagernet.fmt.mieru
 
 import io.nekohasekai.sagernet.ktx.toStringPretty
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.json.JSONArray
 import org.json.JSONObject
+
+// mierus://username:password@server?parameter_list
+// https://github.com/enfein/mieru/blob/main/docs/client-install.md#simple-sharing-link
+fun parseMieru(url: String): List<MieruBean> {
+    val link = url.replace("mierus://", "https://").toHttpUrlOrNull()
+        ?: error("invalid mieru link $url")
+
+    // port and protocol repeat and pair up by position, so a link carries one server per pair.
+    val ports = link.queryParameterValues("port").filterNotNull()
+    val protocols = link.queryParameterValues("protocol").filterNotNull()
+    if (ports.isEmpty() || ports.size != protocols.size) {
+        error("mieru link needs as many port as protocol parameters: $url")
+    }
+
+    val baseName = link.fragment ?: link.queryParameter("profile") ?: link.host
+    val linkMtu = link.queryParameter("mtu")?.toIntOrNull()
+
+    return ports.mapIndexed { index, portSpec ->
+        MieruBean().apply {
+            serverAddress = link.host
+            // A range means the server listens on all of them; one is enough to connect, and
+            // serverPort holds a single port. Keep the range in the name so it stays visible.
+            serverPort = portSpec.substringBefore('-').toIntOrNull()
+                ?: error("invalid port $portSpec in mieru link $url")
+            protocol = protocols[index].uppercase()
+            username = link.username
+            password = link.password
+            linkMtu?.let { mtu = it }
+            name = "$baseName:$portSpec/$protocol"
+        }
+    }
+}
 
 fun MieruBean.buildMieruConfig(port: Int): String {
     val serverInfo = JSONArray().apply {
