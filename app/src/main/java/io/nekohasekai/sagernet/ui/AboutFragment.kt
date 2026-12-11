@@ -83,7 +83,7 @@ class AboutFragment : ToolbarFragment(R.layout.layout_about) {
                                 .subText(SagerNet.appVersionNameForDisplay)
                                 .setOnClickAction {
                                     requireContext().launchCustomTab(
-                                        "https://github.com/MatsuriDayo/NekoBoxForAndroid/releases"
+                                        "https://github.com/KanadeAlice/NekoBoxForAndroid-kanade/releases"
                                     )
                                 }
                                 .build())
@@ -220,13 +220,14 @@ class AboutFragment : ToolbarFragment(R.layout.layout_about) {
                     }
                     val response = client.newRequest().apply {
                         if (checkPreview) {
-                            setURL("https://api.github.com/repos/MatsuriDayo/NekoBoxForAndroid/releases/tags/preview")
+                            setURL("https://api.github.com/repos/KanadeAlice/NekoBoxForAndroid-kanade/releases/tags/preview")
                         } else {
-                            setURL("https://api.github.com/repos/MatsuriDayo/NekoBoxForAndroid/releases/latest")
+                            setURL("https://api.github.com/repos/KanadeAlice/NekoBoxForAndroid-kanade/releases/latest")
                         }
                     }.execute()
                     val release = JSONObject(Util.getStringBox(response.contentString))
                     val releaseName = release.getString("name")
+                    val releaseTag = release.getString("tag_name")
                     val releaseUrl = release.getString("html_url")
                     var haveUpdate = releaseName.isNotBlank()
                     haveUpdate = if (isPreview) {
@@ -237,11 +238,8 @@ class AboutFragment : ToolbarFragment(R.layout.layout_about) {
                             haveUpdate && releaseName != BuildConfig.VERSION_NAME
                         }
                     } else {
-                        // User: 1.4.0 Preview: pre-1.4.0 -> No update
-                        // User: 1.4.0 Preview: pre-1.4.1 -> Update
-                        // User: 1.4.0 Stable: 1.4.0 -> No update
-                        // User: 1.4.0 Stable: 1.4.1 -> Update
-                        haveUpdate && !releaseName.contains(BuildConfig.VERSION_NAME)
+                        // Exact tag match, not substring: "v1.4.2-r10" contains "v1.4.2-r1".
+                        haveUpdate && releaseTag != "v" + BuildConfig.VERSION_NAME
                     }
                     runOnMainDispatcher {
                         if (haveUpdate) {
