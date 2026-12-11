@@ -9,7 +9,7 @@ require (
 	github.com/sagernet/quic-go v0.61.0-sing-box-mod.16
 	github.com/sagernet/sing v0.9.7-0.20261206004712-46da6330808e
 	github.com/sagernet/sing-box v1.0.0 // replaced
-	github.com/sagernet/sing-tun v0.9.7-0.20261206003813-5ecc80f39d21
+	github.com/sagernet/sing-tun v0.9.7-0.20261210153310-9920e8469dfc
 	github.com/ulikunitz/xz v0.5.15
 	golang.org/x/mobile v0.0.0-20231108233038-35478a0c49da
 	golang.org/x/sys v0.49.0
@@ -62,12 +62,12 @@ require (
 	github.com/sagernet/netlink v0.0.0-20261125120807-b006b90aa077 // indirect
 	github.com/sagernet/nftables v0.3.0-mod.4.0.20261114074246-0b310c3e010b // indirect
 	github.com/sagernet/sing-mux v0.3.10-0.20261130041420-bc4e03cf6f04 // indirect
-	github.com/sagernet/sing-quic v0.7.2-0.20261204043913-9b628e33ef1b // indirect
+	github.com/sagernet/sing-quic v0.7.2-0.20261207120018-a512d1004402 // indirect
 	github.com/sagernet/sing-shadowsocks v0.2.9-0.20260929204512-65740e0f0e3e // indirect
 	github.com/sagernet/sing-shadowsocks2 v0.2.2-0.20261130040933-46f0d2cda3d6 // indirect
 	github.com/sagernet/sing-shadowtls v0.2.2-0.20261130041900-48a23e99c5db // indirect
 	github.com/sagernet/sing-snell v0.0.0-20261130040758-408285b2f496 // indirect
-	github.com/sagernet/sing-usbip v0.0.0-20260817040617-28bd42667eca // indirect
+	github.com/sagernet/sing-usbip v0.0.0-20261207105222-acdb2783a594 // indirect
 	github.com/sagernet/sing-vmess v0.2.9-0.20261130040717-f97239c0f17e // indirect
 	github.com/sagernet/smux v1.5.50-sing-box-mod.1 // indirect
 	github.com/sagernet/wireguard-go v0.0.8-0.20261125120826-afd160a056dc // indirect

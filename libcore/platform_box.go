@@ -93,6 +93,10 @@ func (w *boxPlatformInterfaceWrapper) UnderNetworkExtension() bool {
 	return false
 }
 
+func (w *boxPlatformInterfaceWrapper) UnderAppStore() bool {
+	return false
+}
+
 func (w *boxPlatformInterfaceWrapper) NetworkExtensionIncludeAllNetworks() bool {
 	return false
 }
