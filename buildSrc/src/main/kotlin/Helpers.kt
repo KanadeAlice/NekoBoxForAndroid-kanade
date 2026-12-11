@@ -157,7 +157,11 @@ fun Project.setupAppCommon() {
 
 fun Project.setupApp() {
     val pkgName = requireMetadata().getProperty("PACKAGE_NAME")
-    val verName = requireMetadata().getProperty("VERSION_NAME")
+    // The about screen, APK file names and the User-Agent all derive from this one value.
+    val forkRelease = requireMetadata().getProperty("FORK_RELEASE").orEmpty().trim()
+    val verName = requireMetadata().getProperty("VERSION_NAME").let {
+        if (forkRelease.isEmpty()) it else "$it-$forkRelease"
+    }
     val verCode = (requireMetadata().getProperty("VERSION_CODE").toInt()) * 5
     android.apply {
         defaultConfig {
