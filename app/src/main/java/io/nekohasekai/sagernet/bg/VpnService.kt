@@ -200,11 +200,14 @@ class VpnService : BaseVpnService(),
     }
 
     fun updateUnderlyingNetwork(builder: Builder? = null) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
-            SagerNet.underlyingNetwork?.let {
-                builder?.setUnderlyingNetworks(arrayOf(SagerNet.underlyingNetwork))
-                    ?: setUnderlyingNetworks(arrayOf(SagerNet.underlyingNetwork))
-            }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP_MR1) return
+        // null hands the choice back to the system default; an empty array would mean "no
+        // connectivity", so never pass one.
+        val networks = SagerNet.underlyingNetwork?.let { arrayOf(it) }
+        if (builder != null) {
+            builder.setUnderlyingNetworks(networks)
+        } else {
+            setUnderlyingNetworks(networks)
         }
     }
 

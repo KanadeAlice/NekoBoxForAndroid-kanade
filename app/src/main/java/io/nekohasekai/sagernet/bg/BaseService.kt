@@ -273,17 +273,22 @@ class BaseService {
         var upstreamInterfaceName: String?
 
         suspend fun preInit() {
-            DefaultNetworkListener.start(this) {
-                SagerNet.connectivity.getLinkProperties(it)?.also { link ->
-                    SagerNet.underlyingNetwork = it
-                    DataStore.vpnService?.updateUnderlyingNetwork()
-                    //
+            DefaultNetworkListener.start(this) { network ->
+                // null (network lost) and a null LinkProperties must both reach the VPN: staying
+                // pinned to a dead network is what kills a data <-> WiFi switch.
+                SagerNet.underlyingNetwork = network
+                DataStore.vpnService?.updateUnderlyingNetwork()
+
+                val newName = network?.let {
+                    SagerNet.connectivity.getLinkProperties(it)?.interfaceName
+                }
+                if (newName != null) {
+                    // Kept across gaps on purpose: this is the last upstream we used, not the
+                    // current one, so data -> (no network) -> WiFi is still seen as a change.
                     val oldName = upstreamInterfaceName
-                    if (oldName != link.interfaceName) {
-                        upstreamInterfaceName = link.interfaceName
-                    }
-                    if (oldName != null && upstreamInterfaceName != null && oldName != upstreamInterfaceName) {
-                        Logs.d("Network changed: $oldName -> $upstreamInterfaceName")
+                    upstreamInterfaceName = newName
+                    if (oldName != null && oldName != newName) {
+                        Logs.d("Network changed: $oldName -> $newName")
                         if (DataStore.networkChangeResetConnections) {
                             Libcore.resetAllConnections(true)
                         }
