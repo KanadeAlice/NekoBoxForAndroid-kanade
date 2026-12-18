@@ -24,6 +24,7 @@ import kotlinx.coroutines.sync.withLock
 import libcore.Libcore
 import moe.matsuri.nb4a.Protocols
 import moe.matsuri.nb4a.utils.Util
+import java.net.NetworkInterface
 import java.net.UnknownHostException
 
 class BaseService {
@@ -282,6 +283,17 @@ class BaseService {
                 val newName = network?.let {
                     SagerNet.connectivity.getLinkProperties(it)?.interfaceName
                 }
+                // The kernel has no other way to learn the default route on Android; without this
+                // it stays network-paused and never runs its own network-change handling.
+                val upstream = newName?.let { name ->
+                    runCatching { NetworkInterface.getByName(name)?.let { it.index to it.mtu } }
+                        .onFailure { Logs.d("Cannot read interface $name: ${it.readableMessage}") }
+                        .getOrNull()
+                }
+                Libcore.updateDefaultInterface(
+                    newName.orEmpty(), upstream?.first ?: 0, upstream?.second ?: 0
+                )
+
                 if (newName != null) {
                     // Kept across gaps on purpose: this is the last upstream we used, not the
                     // current one, so data -> (no network) -> WiFi is still seen as a change.
